@@ -13,25 +13,37 @@ class MongovityServiceProvider extends ServiceProvider
 
         $this->loadRoutesFrom(__DIR__ . '/Routes/web.php');
 
-        $this->loadViewsFrom(__DIR__ . '/Resources/views', Mongovity::NAMESPACE);
-
         $this->loadMigrationsFrom(__DIR__ . '/Migrations');
     }
 
     public function boot(): void
     {
-        if ($this->app->runningInConsole()) {
-            $this->publishes([
-                __DIR__ . '/Config/config.php' => config_path(Mongovity::NAMESPACE . '.php'),
-            ], ['mongovity-config', 'config']);
+        $this->loadPackageViews();
+        $this->configurePublishing();
+    }
 
-            $this->publishes([
-                __DIR__ . '/Migrations/' => database_path('migrations'),
-            ], ['mongovity-migrations', 'migrations']);
+    protected function loadPackageViews(): void
+    {
+        $publishedViews = resource_path('views/vendor/' . Mongovity::NAMESPACE);
 
-            $this->publishes([
-                __DIR__ . '/Resources/views' => resource_path('views/vendor/' . Mongovity::NAMESPACE),
-            ], 'mongovity-views');
-        }
+        $this->loadViewsFrom(
+            is_dir($publishedViews) ? $publishedViews : __DIR__ . '/Resources/views',
+            Mongovity::NAMESPACE
+        );
+    }
+
+    protected function configurePublishing(): void
+    {
+        $this->publishes([
+            __DIR__ . '/Config/config.php' => config_path(Mongovity::NAMESPACE . '.php'),
+        ], ['mongovity-config', 'config']);
+
+        $this->publishes([
+            __DIR__ . '/Migrations/' => database_path('migrations'),
+        ], ['mongovity-migrations', 'migrations']);
+
+        $this->publishes([
+            __DIR__ . '/Resources/views' => resource_path('views/vendor/' . Mongovity::NAMESPACE),
+        ], ['mongovity-views', 'views']);
     }
 }

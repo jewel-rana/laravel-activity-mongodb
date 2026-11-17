@@ -179,5 +179,13 @@ Example in your layout:
 Publish and customize the view if your stack names differ:
 
 ```bash
-php artisan vendor:publish --tag=mongovity-views
+php artisan vendor:publish --provider="Rajtika\Mongovity\MongovityServiceProvider" --tag=mongovity-views
+```
+
+If the tag is not found, update the package first and rediscover providers:
+
+```bash
+composer update rajtika/mongovity
+php artisan package:discover
+php artisan vendor:publish --provider="Rajtika\Mongovity\MongovityServiceProvider"
 ```
